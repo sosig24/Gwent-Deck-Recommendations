@@ -251,7 +251,7 @@ const save=()=>{try{localStorage.setItem("gwentDB",JSON.stringify(S))}catch(e){s
 const have=id=>Math.min(S.own[id]||0,BY[id].max);
 function build(f){
  const b=BEST[f],u={};let total=0;
- const take=(id,k)=>{const q=Math.min(have(id),k-(u[id]||0),22-total);if(q>0){u[id]=(u[id]||0)+q;total+=q}};
+ const take=(id,k)=>{const got=u[id]||0,q=Math.min(have(id)-got,k-got,22-total);if(q>0){u[id]=(u[id]||0)+q;total+=q}};
  parse(b.u).forEach(([id,k])=>take(id,k));
  pool(f).filter(c=>"MRSA".includes(c.row)).sort((a,b)=>b.str-a.str).forEach(c=>take(c.id,c.max));
  const s={};parse(b.s).forEach(([id,k])=>{const q=Math.min(have(id),k);if(q)s[id]=q});
