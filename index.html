@@ -280,14 +280,8 @@ next(){const f=S.fac,b=BEST[f],miss=[...parse(b.u),...parse(b.s)].filter(([id,k]
  return `<h2>Missing from the best deck</h2>`+(miss.length?`<ul>${miss.map(([id,k])=>`<li><b>${BY[id].name}</b> (${have(id)}/${Math.min(k,BY[id].max)}): ${W[id]||"Not in my sources. See the card lists below."}</li>`).join("")}</ul>`:"<p>You have everything.</p>")+
  `<p class="warn">Dandelion and John Natalis can be missed for good. Also play every new merchant, innkeeper and blacksmith once for random cards.</p>
  <p>Full card locations: <a href="https://primagames.com/tips/where-find-every-gwent-card-witcher-3-wild-hunt" target="_blank" rel="noopener">Prima Games</a> and <a href="https://gwentcards.github.io/" target="_blank" rel="noopener">Gwent card checklist</a>.</p>`},
-tips(){const f=S.fac;return `<h2>${F[f]}: how to play</h2><ul>${BEST[f].t.map(x=>`<li>${x}</li>`).join("")}</ul>
- <h2>Sources</h2><p>Deck lists come from Game8, ConsolePulse (Northern Realms) and Prima Games, and match what Steam players say: Northern Realms is the strongest, then Nilfgaard. I could not read specific Reddit threads, so those are not counted.</p>`},
-images(){const l=pool(S.fac);return `<h2>Adding card images</h2><ol><li>Make a folder called <code>images</code> next to <code>index.html</code>, and inside it a folder called <code>cards</code>.</li>
- <li>Save each card as a <code>.png</code> with exactly the name shown below, all lowercase, for example <code>images/cards/catapult.png</code>.</li>
- <li>Optional: put a background picture at <code>images/bg.jpg</code>.</li><li>Upload the whole <code>images</code> folder to GitHub next to <code>index.html</code>. Refresh the page and the picture appears in the slot.</li></ol>
- <p>Slots are about 110 x 90 px, so images around 220 x 180 are plenty. Neutral cards are shared by every faction, so you only need them once.</p>
- <h2>${F[S.fac]} files</h2>`+l.map(c=>`<div class="row"><img src="images/cards/${c.id}.png" alt="" onerror="this.style.opacity=.15"><code>images/cards/${c.id}.png</code> ${c.name}</div>`).join("")}};
-const names={cards:"My cards",deck:"My deck",next:"Get next",tips:"How to play",images:"Images"};
+tips(){const f=S.fac;return `<h2>${F[f]}: how to play</h2><ul>${BEST[f].t.map(x=>`<li>${x}</li>`).join("")}</ul>`}};
+const names={cards:"My cards",deck:"My deck",next:"Get next",tips:"How to play"};
 function draw(){
  const n=(()=>{const d=diff(S.fac);return d.rm.length+d.ad.length})();
  facs.innerHTML=Object.entries(F).map(([k,v])=>`<button class="fac" data-f="${k}" aria-pressed="${k===S.fac}">${v}</button>`).join("");
