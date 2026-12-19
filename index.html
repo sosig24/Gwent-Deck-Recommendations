@@ -23,13 +23,15 @@ nav{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line);marg
 .badge{background:var(--red);color:#fff;border-radius:9px;padding:0 7px;font-size:15px;margin-left:6px}
 h2{display:flex;align-items:center;gap:12px;color:var(--gold);font-size:21px;font-weight:500;text-transform:uppercase;letter-spacing:2px;margin:26px 0 12px}
 h2::before,h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#0000,var(--line),#0000)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,112px);gap:8px}
 .slot{position:relative;font:inherit;color:var(--text);text-align:center;padding:5px 5px 6px;cursor:pointer;background:linear-gradient(#17140f,#0d0b09);border:1px solid #2c261e;opacity:.5;filter:grayscale(.7)}
 div.slot{cursor:default}
 .slot.on{opacity:1;filter:none;border-color:var(--gold);box-shadow:inset 0 0 12px #c8a04f33,0 0 0 1px #0008}
 .slot:focus-visible,.btn:focus-visible,.fac:focus-visible,.tab:focus-visible{outline:2px solid #fff}
-.art{display:block;height:92px;background:#0006;border:1px solid #1e1a14;margin-bottom:4px;overflow:hidden}
-.art img{width:100%;height:100%;object-fit:cover;display:block}
+.art{display:block;aspect-ratio:27/50;margin-bottom:4px}
+.art:not(:has(img)){display:none}
+.slot:has(img) .nm{display:none}
+.art img{width:100%;height:100%;object-fit:contain;display:block}
 .nm{display:block;font-size:16px;line-height:1.1;min-height:2.2em}
 .st{display:block;font-size:14px;color:var(--dim)}
 .slot b{position:absolute;right:7px;top:7px;background:#000b;color:var(--hi);padding:0 6px;font-size:16px}
@@ -260,7 +262,7 @@ function diff(f){const cur=build(f).flat,old=S.acc[f]||{},rm=[],ad=[];
  for(const id of new Set([...Object.keys(cur),...Object.keys(old)])){const d=(cur[id]||0)-(old[id]||0);if(d>0)ad.push([id,d]);if(d<0)rm.push([id,-d])}
  return{rm,ad}}
 const slot=(c,q,pick)=>`<${pick?"button":"div"} class="slot ${q?"on":""}" ${pick?`data-s="${c.id}" aria-label="${c.name}, owned ${q} of ${c.max}"`:""}>
-<span class="art"><img src="images/cards/${c.id}.png" alt="" onerror="this.remove()"></span><span class="nm">${c.name}</span>
+<span class="art"><img src="images/cards/${c.id}.png" alt="" referrerpolicy="no-referrer" onerror="imgFail(this,'${c.id}')"></span><span class="nm">${c.name}</span>
 <span class="st">${c.row==="X"||c.row==="L"?c.ab:[c.str,{M:"Melee",R:"Ranged",S:"Siege",A:"Agile"}[c.row],c.ab].filter(x=>x!=="").join(" ")}</span><b>${pick?q+"/"+c.max:"×"+q}</b></${pick?"button":"div"}>`;
 const grid=(list,pick)=>`<div class="grid">${list.map(([c,q])=>slot(c,q,pick)).join("")}</div>`;
 const V={
@@ -299,5 +301,22 @@ document.addEventListener("click",e=>{
  save();const y=scrollY;draw();scrollTo(0,y);
  if(d.s)document.querySelector(`[data-s="${d.s}"]`).focus({preventScroll:true});
 });
-draw();
+// Card pictures: your own images/cards/<name>.png win; otherwise the Witcher wiki's pictures are used.
+let WIKI={};
+try{WIKI=JSON.parse(localStorage.getItem("gwentWiki")||"{}")}catch(e){}
+function imgFail(i,id){if(!i.dataset.w&&WIKI[id]){i.dataset.w=1;i.src=WIKI[id]}else i.remove()}
+async function loadWiki(){
+ if(Object.keys(WIKI).length)return;
+ const files=[];let more="";
+ try{for(let n=0;n<12;n++){
+  const d=await(await fetch("https://witcher.fandom.com/api.php?action=query&generator=categorymembers&gcmtitle=Category:The_Witcher_3_images_-_Gwent_cards&gcmtype=file&gcmlimit=50&prop=imageinfo&iiprop=url&format=json&origin=*"+more)).json();
+  for(const p of Object.values(d.query?.pages||{}))if(p.imageinfo)files.push([slug(p.title.split(":").slice(1).join(":").replace(/\.[a-z]+$/i,"")),p.imageinfo[0].url]);
+  if(!d.continue)break;
+  more="&"+new URLSearchParams(d.continue)}}catch(e){return}
+ const m={};
+ for(const c of CARDS){const h=files.filter(f=>!f[0].includes("back")&&("-"+f[0]+"-").includes("-"+c.id+"-")).sort((a,b)=>a[0].length-b[0].length)[0];if(h)m[c.id]=h[1]}
+ if(!Object.keys(m).length)return;
+ WIKI=m;try{localStorage.setItem("gwentWiki",JSON.stringify(m))}catch(e){}
+ const y=scrollY;draw();scrollTo(0,y)}
+draw();loadWiki();
 </script></body></html>
