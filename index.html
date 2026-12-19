@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gwent Deck Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#c8a04f;--hi:#e6cb88;--text:#c9c4b9;--dim:#857f73;--line:#4a4033;--red:#e0553f;--grn:#7fc06a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;font:19px/1.35 "Barlow Condensed",sans-serif;color:var(--text);min-height:100vh;display:flex;
+background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .8 0 0 0 0 .7 0 0 0 0 .5 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"),
+linear-gradient(#000c,#000e),url(images/bg.jpg) center/cover fixed,#100f0d}
+aside{width:250px;flex:none;background:linear-gradient(90deg,#000,#0b0a09);border-right:1px solid #000;box-shadow:6px 0 18px #000a;padding:22px 14px}
+aside h1{font-size:26px;line-height:1;text-align:center;margin:6px 0 4px;color:#dcd8cc;text-transform:uppercase;letter-spacing:2px}
+aside p{text-align:center;color:var(--dim);margin:0 0 28px;font-size:16px}
+.fac{display:block;width:100%;margin:4px 0;padding:9px 10px;background:none;border:1px solid transparent;color:var(--text);font:inherit;text-transform:uppercase;letter-spacing:1.5px;cursor:pointer;text-align:center}
+.fac:hover{color:#fff}
+.fac[aria-pressed=true]{color:var(--hi);border-color:var(--gold);background:linear-gradient(90deg,#c8a04f22,#0000 60%,#c8a04f22);position:relative}
+.fac[aria-pressed=true]::before{content:"◆";position:absolute;left:8px;font-size:10px;top:14px}
+main{flex:1;min-width:0;padding:18px 28px 90px;max-width:1050px}
+nav{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.tab{background:none;border:0;border-bottom:3px solid transparent;color:var(--dim);font:700 20px "Barlow Condensed";text-transform:uppercase;letter-spacing:1.5px;padding:10px 16px;cursor:pointer}
+.tab[aria-pressed=true]{color:var(--hi);border-color:var(--gold)}
+.badge{background:var(--red);color:#fff;border-radius:9px;padding:0 7px;font-size:15px;margin-left:6px}
+h2{display:flex;align-items:center;gap:12px;color:var(--gold);font-size:21px;font-weight:500;text-transform:uppercase;letter-spacing:2px;margin:26px 0 12px}
+h2::before,h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#0000,var(--line),#0000)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.slot{position:relative;font:inherit;color:var(--text);text-align:center;padding:5px 5px 6px;cursor:pointer;background:linear-gradient(#17140f,#0d0b09);border:1px solid #2c261e;opacity:.5;filter:grayscale(.7)}
+div.slot{cursor:default}
+.slot.on{opacity:1;filter:none;border-color:var(--gold);box-shadow:inset 0 0 12px #c8a04f33,0 0 0 1px #0008}
+.slot:focus-visible,.btn:focus-visible,.fac:focus-visible,.tab:focus-visible{outline:2px solid #fff}
+.art{display:block;height:92px;background:#0006;border:1px solid #1e1a14;margin-bottom:4px;overflow:hidden}
+.art img{width:100%;height:100%;object-fit:cover;display:block}
+.nm{display:block;font-size:16px;line-height:1.1;min-height:2.2em}
+.st{display:block;font-size:14px;color:var(--dim)}
+.slot b{position:absolute;right:7px;top:7px;background:#000b;color:var(--hi);padding:0 6px;font-size:16px}
+.btn{font:700 19px "Barlow Condensed";text-transform:uppercase;letter-spacing:1.5px;padding:9px 26px;cursor:pointer;color:#1b140a;border:0;background:linear-gradient(#e6cb88,#a98234);box-shadow:inset 0 0 0 2px #0003,0 0 0 1px #f0d99a}
+.btn.ghost{background:#0006;color:var(--text);box-shadow:0 0 0 1px var(--line)}
+.panel{border:1px solid var(--gold);background:linear-gradient(#1b1710cc,#0d0b09cc);padding:4px 18px 18px;margin:14px 0}
+.rm{color:var(--red)}.ad{color:var(--grn)}.warn{color:var(--red)}
+ul{padding-left:20px}li{margin-bottom:6px}
+code{color:var(--hi);background:#0007;padding:1px 6px}
+.pill{position:fixed;right:20px;bottom:20px;z-index:5}
+.row{display:flex;align-items:center;gap:10px;margin:4px 0}.row img{width:30px;height:42px;object-fit:cover}
+a{color:var(--hi)}
+@media(max-width:760px){body{display:block}aside{width:auto;display:flex;flex-wrap:wrap;gap:4px;padding:10px}aside h1,aside p{width:100%;margin:0 0 4px}.fac{width:auto;flex:1}main{padding:12px 12px 90px}}
+</style></head><body>
+<aside><h1>Gwent<br>Deck Builder</h1><p>The Witcher 3</p><div id="facs"></div></aside>
+<main><nav id="tabs"></nav><div id="view"></div></main>
+<div class="pill" id="pill"></div>
+<script>
+const F={nr:"Northern Realms",nf:"Nilfgaard",mo:"Monsters",sc:"Scoia'tael",sk:"Skellige"};
+const slug=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+// fac|name|copies|strength|row (M melee, R ranged, S siege, A agile, X special, L leader)|ability
+const DATA=`n|Geralt of Rivia|1|15|M|Hero
+n|Cirilla Fiona Elen Riannon|1|15|M|Hero
+n|Yennefer of Vengerberg|1|7|R|Hero Medic
+n|Triss Merigold|1|7|M|Hero
+n|Mysterious Elf|1|0|M|Hero Spy
+n|Villentretenmerth|1|7|M|Scorch
+n|Dandelion|1|2|M|Horn
+n|Olgierd von Everec|1|6|A|Morale
+n|Vesemir|1|6|M|
+n|Zoltan Chivay|1|5|M|
+n|Emiel Regis|1|5|M|
+n|Gaunter O'Dimm|1|2|S|Muster
+n|Gaunter O'Dimm: Darkness|3|4|R|Muster
+n|Decoy|3|0|X|Take a card back
+n|Commander's Horn|3|0|X|Doubles a row
+n|Scorch|3|0|X|Burns strongest
+n|Biting Frost|3|0|X|Melee weather
+n|Impenetrable Fog|3|0|X|Ranged weather
+n|Torrential Rain|3|0|X|Siege weather
+n|Clear Weather|3|0|X|Clears weather
+nr|Thaler|1|1|S|Spy
+nr|Sigismund Dijkstra|1|4|M|Spy
+nr|Prince Stennis|1|5|M|Spy
+nr|Dun Banner Medic|1|5|S|Medic
+nr|Blue Stripes Commando|3|4|M|Bond
+nr|Crinfrid Reavers Dragon Hunter|3|5|R|Bond
+nr|Catapult|2|8|S|Bond
+nr|Vernon Roche|1|10|M|Hero
+nr|Esterad Thyssen|1|10|M|Hero
+nr|John Natalis|1|10|M|Hero
+nr|Philippa Eilhart|1|10|R|Hero
+nr|Ballista|2|6|S|
+nr|Trebuchet|2|6|S|
+nr|Siege Tower|1|6|S|
+nr|Kaedweni Siege Expert|3|1|S|Morale
+nr|Poor F***ing Infantry|3|1|M|Bond
+nr|Redanian Foot Soldier|2|1|M|
+nr|Siegfried of Denesle|1|5|M|
+nr|Ves|1|5|M|
+nr|Dethmold|1|6|R|
+nr|Keira Metz|1|5|R|
+nr|Síle de Tansarville|1|5|R|
+nr|Sabrina Glevissig|1|4|R|
+nr|Foltest: Lord Commander of the North|1|0|L|Clears weather
+nr|Foltest: The Siegemaster|1|0|L|Doubles siege
+nr|Foltest: The Steel-Forged|1|0|L|Scorches siege
+nr|Foltest: Son of Medell|1|0|L|Scorches ranged
+nr|Foltest: King of Temeria|1|0|L|Plays Fog
+nf|Vattier de Rideaux|1|4|M|Spy
+nf|Stefan Skellen|1|9|M|Spy
+nf|Shilard Fitz-Oesterlen|1|7|M|Spy
+nf|Menno Coehoorn|1|10|M|Hero Medic
+nf|Letho of Gulet|1|10|M|Hero
+nf|Tibor Eggebracht|1|10|R|Hero
+nf|Morvran Voorhis|1|10|S|Hero
+nf|Black Infantry Archer|2|10|R|
+nf|Heavy Zerrikanian Fire Scorpion|1|10|S|
+nf|Zerrikanian Fire Scorpion|1|5|S|
+nf|Young Emissary|2|5|M|Bond
+nf|Impera Brigade Guard|4|3|M|Bond
+nf|Nausicaa Cavalry Rider|3|3|M|Bond
+nf|Etolian Auxiliary Archers|2|1|R|Medic
+nf|Siege Technician|1|0|S|Medic
+nf|Assire var Anahid|1|6|R|
+nf|Cahir Mawr Dyffryn aep Ceallach|1|6|M|
+nf|Fringilla Vigo|1|6|R|
+nf|Siege Engineer|1|6|S|
+nf|Renuald aep Matsen|1|5|R|
+nf|Vanhemar|1|4|R|
+nf|Rainfarn|1|4|M|
+nf|Cynthia|1|4|R|
+nf|Rotten Mangonel|1|3|S|
+nf|Morteisen|1|3|M|
+nf|Puttkammer|1|3|R|
+nf|Emhyr var Emreis: The Relentless|1|0|L|Takes enemy discard
+nf|Emhyr var Emreis: Emperor of Nilfgaard|1|0|L|Cancels enemy leader
+nf|Emhyr var Emreis: His Imperial Majesty|1|0|L|See 3 enemy cards
+nf|Emhyr var Emreis: The White Flame|1|0|L|Cancels enemy leader
+nf|Emhyr var Emreis: Invader of the North|1|0|L|Random discard card
+mo|Draug|1|10|M|Hero
+mo|Imlerith|1|10|M|Hero
+mo|Leshen|1|10|R|Hero
+mo|Kayran|1|8|A|Hero Morale
+mo|Toad|1|7|R|Scorch
+mo|Arachas|3|4|M|Muster
+mo|Arachas Behemoth|1|6|S|Muster
+mo|Crone: Whispess|1|6|M|Muster
+mo|Crone: Weavess|1|6|M|Muster
+mo|Crone: Brewess|1|6|M|Muster
+mo|Vampire: Katakan|1|5|M|Muster
+mo|Vampire: Bruxa|1|4|M|Muster
+mo|Vampire: Garkain|1|4|M|Muster
+mo|Vampire: Fleder|1|4|M|Muster
+mo|Vampire: Ekimmara|1|4|M|Muster
+mo|Nekker|3|2|M|Muster
+mo|Ghoul|3|1|M|Muster
+mo|Fiend|1|6|M|
+mo|Earth Elemental|1|6|S|
+mo|Fire Elemental|1|6|S|
+mo|Ice Giant|1|5|S|
+mo|Frightener|1|5|M|
+mo|Forktail|1|5|M|
+mo|Plague Maiden|1|5|M|
+mo|Werewolf|1|5|M|
+mo|Griffin|1|5|M|
+mo|Grave Hag|1|5|R|
+mo|Botchling|1|4|M|
+mo|Gargoyle|1|2|R|
+mo|Endrega|1|2|R|
+mo|Cockatrice|1|2|R|
+mo|Harpy|1|2|A|
+mo|Eredin: Commander of the Red Riders|1|0|L|Horn on melee
+mo|Eredin: Bringer of Death|1|0|L|Returns a card
+mo|Eredin: Destroyer of Worlds|1|0|L|Discard 2, draw 1
+mo|Eredin: King of the Wild Hunt|1|0|L|Takes a discard card
+mo|Eredin: Treacherous|1|0|L|Doubles spies
+sc|Isengrim Faoiltiarna|1|10|M|Hero Morale
+sc|Iorveth|1|10|R|Hero
+sc|Saesenthessis|1|10|R|Hero
+sc|Eithné|1|10|R|Hero
+sc|Saskia|1|10|R|Hero
+sc|Milva|1|10|R|Morale
+sc|Schirrú|1|8|S|Scorch
+sc|Filavandrel aen Fidhail|1|6|A|
+sc|Yaevinn|1|6|A|
+sc|Barclay Els|1|6|A|
+sc|Dol Blathanna Scout|3|6|A|
+sc|Vrihedd Brigade Veteran|2|5|A|
+sc|Havekar Healer|3|0|R|Medic
+sc|Mahakaman Defender|5|5|M|
+sc|Dwarven Skirmisher|3|3|M|Muster
+sc|Elven Skirmisher|3|2|R|Muster
+sc|Havekar Smuggler|3|5|M|Muster
+sc|Dol Blathanna Archer|1|4|R|
+sc|Vrihedd Brigade Recruit|1|4|R|
+sc|Dennis Cranmer|1|6|M|
+sc|Idarran|1|6|A|
+sc|Ciaran aep Easnillien|1|3|A|
+sc|Francesca Findabair: Hope of the Aen Seidhe|1|0|L|Moves agile units
+sc|Francesca Findabair: Queen of Dol Blathanna|1|0|L|Scorches melee
+sc|Francesca Findabair: Daisy of the Valley|1|0|L|Draws a card
+sc|Francesca Findabair: Pureblood Elf|1|0|L|Plays Frost
+sc|Francesca Findabair: Beautiful|1|0|L|Horn on ranged
+sk|Cerys|1|10|M|Hero Muster
+sk|Hjalmar|1|10|R|Hero
+sk|Ermion|1|8|R|Hero
+sk|Olaf|1|12|A|Morale
+sk|Hemdall|1|11|M|Hero
+sk|Birna Bran|1|2|M|Medic
+sk|Clan An Craite Warrior|3|6|M|Bond
+sk|War Longship|3|6|S|Bond
+sk|Light Longship|3|4|R|Muster
+sk|Clan Drummond Shield Maiden|3|4|M|Bond
+sk|Clan Dimun Pirate|1|6|S|Scorch
+sk|Berserker|1|4|M|
+sk|Young Berserker|3|2|R|
+sk|Kambi|1|0|M|
+sk|Blueboy Lugos|1|6|M|
+sk|Madman Lugos|1|6|M|
+sk|Clan Brokvar Archer|3|6|R|
+sk|Donar an Hindar|1|4|M|
+sk|Udalryk|1|4|M|
+sk|Svanrige|1|4|M|
+sk|Holger Blackhand|1|4|S|
+sk|Draig Bon-Dhu|1|2|S|Horn
+sk|Skellige Storm|3|0|X|Weather, all rows
+sk|Mardroeme|3|0|X|Berserkers transform
+sk|King Bran|1|0|L|Weather halved
+sk|Crach an Craite|1|0|L|Shuffles discards`;
+const CARDS=DATA.split("\n").map(l=>{const[f,name,max,str,row,ab]=l.split("|");return{f,name,max:+max,str:+str,row,ab,id:slug(name)}});
+const BY=Object.fromEntries(CARDS.map(c=>[c.id,c]));
+// Best decks: u = units in priority order, s = special cards, l = leaders in order
+const BEST={
+nr:{u:"Mysterious Elf,Thaler,Sigismund Dijkstra,Prince Stennis,Yennefer of Vengerberg,Dun Banner Medic,Blue Stripes Commando*3,Crinfrid Reavers Dragon Hunter*3,Catapult*2,Geralt of Rivia,Cirilla Fiona Elen Riannon,Vernon Roche,Esterad Thyssen,John Natalis,Philippa Eilhart,Villentretenmerth,Dandelion",
+ s:"Decoy*3,Commander's Horn,Biting Frost,Scorch",l:"Foltest: Lord Commander of the North,Foltest: The Siegemaster,Foltest: The Steel-Forged,Foltest: Son of Medell,Foltest: King of Temeria",
+ t:["Play spies first. Each one draws two cards, so you out-card the opponent.","Decoy an enemy spy and play it again for two more cards.","If the opponent overspends in round 1, pass and win on card advantage.","Save a full Tight Bond row for round 3 and add Dandelion or a Horn. Use Foltest to clear weather."]},
+nf:{u:"Mysterious Elf,Stefan Skellen,Shilard Fitz-Oesterlen,Vattier de Rideaux,Menno Coehoorn,Yennefer of Vengerberg,Geralt of Rivia,Cirilla Fiona Elen Riannon,Villentretenmerth,Tibor Eggebracht,Morvran Voorhis,Black Infantry Archer*2,Heavy Zerrikanian Fire Scorpion,Young Emissary*2,Gaunter O'Dimm: Darkness*2",
+ s:"Decoy*2,Commander's Horn,Scorch,Biting Frost,Clear Weather",l:"Emhyr var Emreis: The Relentless,Emhyr var Emreis: Emperor of Nilfgaard,Emhyr var Emreis: His Imperial Majesty,Emhyr var Emreis: The White Flame,Emhyr var Emreis: Invader of the North",
+ t:["The four spies are the plan. Keep 1 to 2 in your opening hand and swap cards to find them.","Use the spies in round 1, then bait the opponent into spending cards.","Make the spies your only real melee units. One Biting Frost can then wreck the enemy melee row.","Stay near 22 units so you draw your spies more often."]},
+mo:{u:"Mysterious Elf,Geralt of Rivia,Cirilla Fiona Elen Riannon,Yennefer of Vengerberg,Villentretenmerth,Draug,Imlerith,Leshen,Kayran,Toad,Arachas Behemoth,Arachas*3,Crone: Whispess,Crone: Weavess,Crone: Brewess,Vampire: Katakan,Vampire: Bruxa,Vampire: Garkain,Vampire: Fleder,Vampire: Ekimmara",
+ s:"Clear Weather*3",l:"Eredin: Commander of the Red Riders,Eredin: Bringer of Death,Eredin: Destroyer of Worlds,Eredin: King of the Wild Hunt,Eredin: Treacherous",
+ t:["Muster cards pull their copies out of the deck, so one play can fill the melee row.","Eredin's leader puts a Horn on your melee row, doubling the swarm.","Biting Frost is your biggest weakness. Keep Clear Weather to answer it.","Don't hold several copies of the same Muster card in your hand."]},
+sc:{u:"Mysterious Elf,Geralt of Rivia,Cirilla Fiona Elen Riannon,Yennefer of Vengerberg,Olgierd von Everec,Isengrim Faoiltiarna,Iorveth,Saesenthessis,Eithné,Milva,Schirrú,Filavandrel aen Fidhail,Yaevinn,Barclay Els,Dol Blathanna Scout*3,Vrihedd Brigade Veteran*2,Havekar Healer*3",
+ s:"Biting Frost*2,Impenetrable Fog*2",l:"Francesca Findabair: Hope of the Aen Seidhe,Francesca Findabair: Queen of Dol Blathanna,Francesca Findabair: Daisy of the Valley,Francesca Findabair: Pureblood Elf,Francesca Findabair: Beautiful",
+ t:["Agile units can go in melee or ranged, so they dodge weather.","Play your own Frost and Fog. Your agile units stay out of their effect.","If weather hits you, use the leader to move agile units to a safe row.","You have no card draw, so use Havekar Healers to bring units back."]},
+sk:{u:"Geralt of Rivia,Cerys,Hjalmar,Ermion,Olaf,Clan An Craite Warrior*3,War Longship*3,Light Longship*3,Clan Drummond Shield Maiden*3,Clan Dimun Pirate,Birna Bran,Berserker,Young Berserker*2",
+ s:"Decoy,Scorch,Skellige Storm,Mardroeme,Commander's Horn",l:"King Bran,Crach an Craite",
+ t:["Winning round 1 is recommended. Your faction ability revives two random units at the start of round 3.","Play Heroes in round 1, because they can't be revived. Cerys can wait.","Pair Berserkers with Ermion or a Mardroeme to transform them.","You have no spies. Birna Bran plus Decoys in round 3 gives extra revives.","King Bran halves weather. Pair him with Skellige Storm."]}};
+// Where to get cards (only ones the sources agree on)
+const W={"blue-stripes-commando":"White Orchard (Elsa/Bram), Crow's Perch quartermaster, Midcopse merchant","crinfrid-reavers-dragon-hunter":"White Orchard, Midcopse merchant, Claywich merchant","catapult":"White Orchard, then Marquise Serenity (Passiflora, Novigrad)","decoy":"White Orchard (Elsa/Bram)","foltest-lord-commander-of-the-north":"White Orchard (Elsa/Bram)","sigismund-dijkstra":"Velen: beat the Bloody Baron","vernon-roche":"Velen Players: beat Haddy in Midcopse","esterad-thyssen":"Novigrad: Big City Players, beat Dijkstra","cirilla-fiona-elen-riannon":"Novigrad: Big City Players, Scoia'tael merchant","john-natalis":"A Dangerous Game: take the cards, not the crowns (missable)","dandelion":"Masquerade in A Matter of Life and Death (missable)","yennefer-of-vengerberg":"Stjepan, during Playing Innkeeps","geralt-of-rivia":"Thaler, during Old Pals","thaler":"Skellige: Arinbjorn innkeeper","mysterious-elf":"Skellige: beat Gremist after Practicum in Advanced Alchemy","philippa-eilhart":"Random win from ordinary players","villentretenmerth":"Random win from ordinary players","young-emissary":"Novigrad: trader at the Seven Cats Inn","draug":"Skellige: Crach an Craite, Gwent: Skellige Style","foltest-the-siegemaster":"Vizima: the Nilfgaardian nobleman"};
+const parse=s=>s.split(",").map(x=>{const[n,k]=x.split("*");const id=slug(n);if(!BY[id])console.warn("Unknown card",n);return[id,+k||1]});
+const pool=f=>CARDS.filter(c=>c.f===f||c.f==="n"||(c.f===f));
+let S={own:{},acc:{},fac:"nr",tab:"cards"},saves=true;
+try{Object.assign(S,JSON.parse(localStorage.getItem("gwentDB")||"{}"))}catch(e){saves=false}
+const save=()=>{try{localStorage.setItem("gwentDB",JSON.stringify(S))}catch(e){saves=false}};
+const have=id=>Math.min(S.own[id]||0,BY[id].max);
+function build(f){
+ const b=BEST[f],u={};let total=0;
+ const take=(id,k)=>{const q=Math.min(have(id),k-(u[id]||0),22-total);if(q>0){u[id]=(u[id]||0)+q;total+=q}};
+ parse(b.u).forEach(([id,k])=>take(id,k));
+ pool(f).filter(c=>"MRSA".includes(c.row)).sort((a,b)=>b.str-a.str).forEach(c=>take(c.id,c.max));
+ const s={};parse(b.s).forEach(([id,k])=>{const q=Math.min(have(id),k);if(q)s[id]=q});
+ const l=parse(b.l).map(x=>x[0]).find(id=>have(id));
+ return{u,s,l,total,flat:{...u,...s,...(l?{[l]:1}:{})}};
+}
+function diff(f){const cur=build(f).flat,old=S.acc[f]||{},rm=[],ad=[];
+ for(const id of new Set([...Object.keys(cur),...Object.keys(old)])){const d=(cur[id]||0)-(old[id]||0);if(d>0)ad.push([id,d]);if(d<0)rm.push([id,-d])}
+ return{rm,ad}}
+const slot=(c,q,pick)=>`<${pick?"button":"div"} class="slot ${q?"on":""}" ${pick?`data-s="${c.id}" aria-label="${c.name}, owned ${q} of ${c.max}"`:""}>
+<span class="art"><img src="images/cards/${c.id}.png" alt="" onerror="this.remove()"></span><span class="nm">${c.name}</span>
+<span class="st">${c.row==="X"||c.row==="L"?c.ab:[c.str,{M:"Melee",R:"Ranged",S:"Siege",A:"Agile"}[c.row],c.ab].filter(x=>x!=="").join(" ")}</span><b>${pick?q+"/"+c.max:"×"+q}</b></${pick?"button":"div"}>`;
+const grid=(list,pick)=>`<div class="grid">${list.map(([c,q])=>slot(c,q,pick)).join("")}</div>`;
+const V={
+cards(){const f=S.fac,P=pool(f),sec=(t,fn)=>{const l=P.filter(fn);return l.length?`<h2>${t}</h2>`+grid(l.map(c=>[c,have(c.id)]),1):""};
+ return `<p>Click a card to add a copy you own. Click past the maximum to set it back to 0. ${saves?"Saved in this browser.":"This browser blocks saving."}${f==="sk"?" Skellige cards need the Blood and Wine DLC.":""}</p>`+
+ sec("Units",c=>"MRSA".includes(c.row))+sec("Special cards",c=>c.row==="X")+sec("Leaders",c=>c.row==="L")+`<p><button class="btn ghost" data-reset>Clear all my cards</button></p>`},
+deck(){const f=S.fac,d=build(f),{rm,ad}=diff(f),first=!Object.keys(S.acc[f]||{}).length;
+ if(!Object.keys(d.flat).length)return "<p>Tick the cards you own in My cards, and your deck shows up here.</p>";
+ const li=(a,t,cl)=>a.map(([id,n])=>`<li class="${cl}">${t} ${n}× ${BY[id].name}</li>`).join("");
+ const pn=rm.length||ad.length?`<div class="panel"><h2>${first?"Build this deck":"Changes to make"}</h2><ul>${li(rm,"Remove","rm")}${li(ad,"Add","ad")}</ul><button class="btn" data-accept>I've made the changes</button></div>`:`<div class="panel"><h2>Up to date</h2><p>Your deck matches your collection.</p></div>`;
+ const u=Object.entries(d.u).map(([id,q])=>[BY[id],q]),row=r=>u.filter(x=>r.includes(x[0].row));
+ return pn+(d.total<22?`<p class="warn">Only ${d.total} units found. A deck needs 22, so check for cards you missed.</p>`:"")+
+ `<h2>Leader</h2>${d.l?grid([[BY[d.l],1]]):"<p>You don't own a leader for this faction yet.</p>"}`+
+ [["Melee","M"],["Agile","A"],["Ranged","R"],["Siege","S"]].map(([t,r])=>row(r).length?`<h2>${t}</h2>`+grid(row(r)):"").join("")+
+ (Object.keys(d.s).length?`<h2>Special cards</h2>`+grid(Object.entries(d.s).map(([id,q])=>[BY[id],q])):"")},
+next(){const f=S.fac,b=BEST[f],miss=[...parse(b.u),...parse(b.s)].filter(([id,k])=>have(id)<Math.min(k,BY[id].max));
+ return `<h2>Missing from the best deck</h2>`+(miss.length?`<ul>${miss.map(([id,k])=>`<li><b>${BY[id].name}</b> (${have(id)}/${Math.min(k,BY[id].max)}): ${W[id]||"Not in my sources. See the card lists below."}</li>`).join("")}</ul>`:"<p>You have everything.</p>")+
+ `<p class="warn">Dandelion and John Natalis can be missed for good. Also play every new merchant, innkeeper and blacksmith once for random cards.</p>
+ <p>Full card locations: <a href="https://primagames.com/tips/where-find-every-gwent-card-witcher-3-wild-hunt" target="_blank" rel="noopener">Prima Games</a> and <a href="https://gwentcards.github.io/" target="_blank" rel="noopener">Gwent card checklist</a>.</p>`},
+tips(){const f=S.fac;return `<h2>${F[f]}: how to play</h2><ul>${BEST[f].t.map(x=>`<li>${x}</li>`).join("")}</ul>
+ <h2>Sources</h2><p>Deck lists come from Game8, ConsolePulse (Northern Realms) and Prima Games, and match what Steam players say: Northern Realms is the strongest, then Nilfgaard. I could not read specific Reddit threads, so those are not counted.</p>`},
+images(){const l=pool(S.fac);return `<h2>Adding card images</h2><ol><li>Make a folder called <code>images</code> next to <code>index.html</code>, and inside it a folder called <code>cards</code>.</li>
+ <li>Save each card as a <code>.png</code> with exactly the name shown below, all lowercase, for example <code>images/cards/catapult.png</code>.</li>
+ <li>Optional: put a background picture at <code>images/bg.jpg</code>.</li><li>Upload the whole <code>images</code> folder to GitHub next to <code>index.html</code>. Refresh the page and the picture appears in the slot.</li></ol>
+ <p>Slots are about 110 x 90 px, so images around 220 x 180 are plenty. Neutral cards are shared by every faction, so you only need them once.</p>
+ <h2>${F[S.fac]} files</h2>`+l.map(c=>`<div class="row"><img src="images/cards/${c.id}.png" alt="" onerror="this.style.opacity=.15"><code>images/cards/${c.id}.png</code> ${c.name}</div>`).join("")}};
+const names={cards:"My cards",deck:"My deck",next:"Get next",tips:"How to play",images:"Images"};
+function draw(){
+ const n=(()=>{const d=diff(S.fac);return d.rm.length+d.ad.length})();
+ facs.innerHTML=Object.entries(F).map(([k,v])=>`<button class="fac" data-f="${k}" aria-pressed="${k===S.fac}">${v}</button>`).join("");
+ tabs.innerHTML=Object.entries(names).map(([k,v])=>`<button class="tab" data-t="${k}" aria-pressed="${k===S.tab}">${v}${k==="deck"&&n?`<span class="badge">${n}</span>`:""}</button>`).join("");
+ view.innerHTML=V[S.tab]();
+ pill.innerHTML=n&&S.tab!=="deck"?`<button class="btn" data-t="deck">Deck changes: ${n}</button>`:"";
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.f)S.fac=d.f;else if(d.t)S.tab=d.t;
+ else if(d.s)S.own[d.s]=(have(d.s)+1)%(BY[d.s].max+1);
+ else if("accept"in d){S.acc[S.fac]=build(S.fac).flat;scrollTo(0,0)}
+ else if("reset"in d){if(b.textContent!=="Click again to confirm"){b.textContent="Click again to confirm";return}S.own={}}
+ else return;
+ save();const y=scrollY;draw();scrollTo(0,y);
+ if(d.s)document.querySelector(`[data-s="${d.s}"]`).focus({preventScroll:true});
+});
+draw();
+</script></body></html>
